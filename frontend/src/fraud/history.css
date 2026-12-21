@@ -1,0 +1,13 @@
+.fraud-card { min-width: 0; overflow-wrap: anywhere; }
+.fraud-history { margin-block-start: 1rem; }
+.fraud-version { border-top: 1px solid var(--divider); padding-block: .7rem; }
+.fraud-version h4 { margin: .3rem 0; }
+.fraud-chart { margin: .8rem 0; padding: .7rem; border: 1px solid var(--divider); border-radius: .45rem; }
+.fraud-chart figcaption, .fraud-chart strong { font-weight: 650; }
+.fraud-chart ul { padding: 0; list-style: none; }
+.fraud-chart li + li { margin-block-start: .55rem; }
+.fraud-chart strong { font-variant-numeric: tabular-nums; }
+.fraud-bar-track { display: block; width: 100%; height: .65rem; margin-block-start: .2rem; background: var(--soft); }
+.fraud-zero { stroke: var(--muted); }
+.fraud-bar.negative { fill: var(--accent); }
+.fraud-bar.positive { fill: var(--chart-expense); }

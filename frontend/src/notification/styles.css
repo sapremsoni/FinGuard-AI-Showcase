@@ -1,0 +1,14 @@
+.notification-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1rem; align-items: start; }
+.phase13-panel { padding: 1rem; display: grid; gap: .8rem; min-width: 0; overflow-wrap: anywhere; }
+.phase13-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.notification-list { list-style: none; margin: 0; padding: 0; }
+.notification-list li { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .8rem 0; border-top: 1px solid var(--divider); }
+.notification-list p { margin: .2rem 0; }
+.phase13-panel input[type="checkbox"] { width: auto; min-height: initial; }
+.phase13-panel table { width: 100%; border-collapse: collapse; text-align: left; }
+.phase13-panel th, .phase13-panel td { padding: .45rem; vertical-align: top; }
+.phase13-table { overflow-x: auto; }
+.phase13-panel textarea { width: 100%; }
+@media (max-width: 700px) {
+  .notification-layout { grid-template-columns: minmax(0, 1fr); }
+}

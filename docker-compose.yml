@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:17.7-alpine3.22@sha256:6b591f995765a189e69276dd55e0b362342d65d10d0359bb1fab67bc3391f20f
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finguard}
+      POSTGRES_USER: ${POSTGRES_USER:-finguard_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-dev-env.sh}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [storage]
+  ml:
+    build: ./ml-service
+    environment:
+      ASSISTANT_OLLAMA_URL: ${ASSISTANT_OLLAMA_URL:-http://ollama:11434}
+      ASSISTANT_OLLAMA_MODEL: ${ASSISTANT_OLLAMA_MODEL:-}
+      ASSISTANT_OLLAMA_ENABLED: ${ASSISTANT_OLLAMA_ENABLED:-false}
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN:?Run scripts/init-dev-env.sh}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; req = urllib.request.Request('http://127.0.0.1:8000/internal/v1/health', headers={'Authorization': 'Bearer ' + os.environ['ML_INTERNAL_TOKEN']}); urllib.request.urlopen(req, timeout=2).close()"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [inference]
+  mailpit:
+    image: axllent/mailpit:v1.27.10@sha256:b1f1be18af530d939a11ee8820b379e0c88eeec204d904bfad68862adced3a5a
+    environment:
+      MP_MAX_MESSAGES: "50"
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    networks: [mail]
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-finguard}?connectTimeout=2&socketTimeout=3
+      DATABASE_USER: ${POSTGRES_USER:-finguard_app}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-dev-env.sh}
+      ML_INTERNAL_URL: http://ml:8000
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Run scripts/init-dev-env.sh}
+      APP_PUBLIC_ORIGIN: ${APP_PUBLIC_ORIGIN:-http://127.0.0.1:3000}
+      AUTH_ACCESS_TTL: ${AUTH_ACCESS_TTL:-PT5M}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-no-reply@finguard.test}
+      ASSISTANT_OLLAMA_ENABLED: ${ASSISTANT_OLLAMA_ENABLED:-false}
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN:?Run scripts/init-dev-env.sh}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [web, storage, inference, mail]
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FINGUARD_BIND_ADDRESS:-127.0.0.1}:${FINGUARD_PORT:-3000}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [web]
+networks:
+  web:
+  storage:
+    internal: true
+  inference:
+    internal: true
+  mail:
+volumes:
+  postgres-data:

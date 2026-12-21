@@ -1,0 +1,47 @@
+.ledger-main { width: min(86rem, 100% - 2 * var(--space)); }
+.ledger-main h2 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+.ledger-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.ledger-card { padding: var(--space); min-width: 0; overflow-wrap: anywhere; }
+.ledger-card-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.ledger-card-heading > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ledger-card-heading p { margin: .17rem 0 0; font-size: .85rem; }
+.ledger-balance { padding-block: 1.05rem; display: grid; gap: .22rem; }
+.ledger-balance span, .ledger-totals dt { font-size: .8rem; color: var(--muted); }
+.ledger-balance strong { font-size: clamp(1.1rem, 3vw, 1.7rem); overflow-wrap: anywhere; }
+.ledger-balance strong, .ledger-totals dd, .entry-amount { font-variant-numeric: tabular-nums; }
+.ledger-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0 0 .9rem; }
+.ledger-totals dd { margin: .22rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.ledger-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.ledger-actions a { font-size: .85rem; margin-right: .25rem; }
+.ledger-actions button { font-size: .8rem; padding: .5rem .65rem; }
+.ledger-form-panel { margin-bottom: 1.05rem; }
+.ledger-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: .85rem; }
+.ledger-card h2 + .ledger-form, .ledger-card .ledger-actions + .ledger-form { margin-top: .9rem; }
+.ledger-form label { display: grid; gap: .35rem; font-size: .86rem; font-weight: 650; }
+.ledger-form .ledger-check { display: flex; align-items: center; min-height: 2.45rem; gap: .4rem; }
+.ledger-form .form-message { grid-column: 1 / -1; }
+.ledger-form :is(button, .ledger-actions) { justify-self: start; }
+.ledger-empty, .ledger-error { padding: .9rem 1.15rem; margin-block: .75rem; border: 1px solid var(--divider); border-radius: .75rem; background: var(--surface); }
+.ledger-error { background: var(--danger-bg); }
+.ledger-error p { margin: 0 0 .55rem; color: var(--danger); }
+.category-list, .history-list { padding: .35rem 1.15rem; }
+.category-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.category-title { overflow-wrap: anywhere; }
+.category-title small, .history-list small, .table-frame small { display: block; margin-top: .2rem; }
+.category-row .ledger-form, .category-row .form-message { grid-column: 1 / -1; }
+.ledger-list-heading, .ledger-pagination { display: flex; align-items: center; gap: .75rem; justify-content: space-between; flex-wrap: wrap; margin-block: 1rem; }
+.ledger-pagination { justify-content: end; font-size: .83rem; }
+.table-frame { padding: 0; overflow-x: auto; }
+.table-frame table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+.table-frame :is(td, th) { padding: .8rem; vertical-align: middle; border-bottom: 1px solid var(--divider); }
+.table-frame th { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.table-frame tr:last-child td { border-bottom: 0; }
+.table-frame td:first-child { min-width: 10rem; overflow-wrap: anywhere; }
+.table-frame td:nth-child(4) { white-space: nowrap; }
+.entry-amount { display: flex; align-items: center; gap: .3rem; font-weight: 650; }
+.entry-amount svg { color: var(--accent); }
+.ledger-pagination + .ledger-card, .table-frame + .ledger-card { margin-top: 1rem; }
+.history-list li { align-items: start; justify-content: space-between; }
+@media (max-width: 42rem) {
+  .category-row { grid-template-columns: 1fr; }
+}

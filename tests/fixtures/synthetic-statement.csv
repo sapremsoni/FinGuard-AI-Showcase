@@ -1,0 +1,6 @@
+Date,Description,Debit,Credit,Reference,Currency
+2025-03-01,Synthetic Coffee shop,0.10,,CSV-1,INR
+2025-03-02,Synthetic Payroll,,20.30,CSV-2,INR
+2025-03-02,Synthetic Payroll,,20.30,CSV-2,INR
+not-a-date,Bad fixture,3.00,,CSV-3,INR
+2025-03-04,Cross currency fixture,5.00,,CSV-4,USD

@@ -1,0 +1,77 @@
+name: Foundation CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.11.1
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: 3.12.12
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Internal service tests
+        working-directory: ml-service
+        run: |
+          python -m pip install --require-hashes -r requirements-test.txt
+          python -m pytest
+      - name: Offline fraud training tests
+        run: |
+          python -m pip install -r ml-service/fraud_training/requirements.txt
+          PYTHONPATH=ml-service python -m pytest -q tests/training
+      - name: Build, run backend tests and start Compose
+        run: |
+          ./scripts/init-dev-env.sh
+          docker compose config --quiet
+          docker compose up --build --wait
+      - name: Connected service checks
+        run: |
+          python tests/integration/verify-foundation.py
+          python tests/integration/verify-identity.py
+          python tests/integration/verify-ledger.py
+          FINGUARD_TEST_PARSER_OUTAGE=true python tests/integration/verify-documents.py
+          python tests/integration/verify-analytics.py
+          python tests/integration/verify-planning.py
+          python tests/integration/verify-simulator.py
+          python tests/integration/reset-registration-fixture.py
+          FINGUARD_TEST_FRAUD_FAULTS=true python tests/integration/verify-fraud.py
+          python tests/integration/reset-registration-fixture.py
+          FINGUARD_TEST_EXPLANATION_OUTAGE=true python tests/integration/verify-explanations.py
+          python tests/integration/reset-registration-fixture.py
+          FINGUARD_TEST_FORECAST_OUTAGE=true python tests/integration/verify-forecasts.py
+          python tests/integration/reset-registration-fixture.py
+          python tests/integration/verify-assistant.py
+          python tests/integration/verify-assistant-ollama.py
+          python tests/integration/reset-registration-fixture.py
+          python tests/integration/verify-notifications-admin.py
+          python tests/integration/reset-registration-fixture.py
+          python tests/integration/verify-hardening.py
+          python tests/integration/reset-registration-fixture.py
+      - name: Browser checks
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e -- --project=desktop
+          (cd .. && python tests/integration/reset-registration-fixture.py)
+          npm run test:e2e -- --project=mobile
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --tail=80

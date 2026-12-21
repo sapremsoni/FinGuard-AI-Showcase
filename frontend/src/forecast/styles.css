@@ -1,0 +1,12 @@
+.forecast-page, .forecast-detail { display: grid; gap: 1rem; }
+.forecast-history { display: grid; gap: .4rem; max-width: 28rem; }
+.forecast-chart { margin: 0; }
+.forecast-chart svg { display: block; width: 100%; max-width: 720px; }
+.forecast-chart text { fill: currentColor; font-size: 16px; }
+.forecast-actual { fill: currentColor; opacity: .58; }
+.forecast-estimate { fill: var(--chart-income); }
+.forecast-range { stroke: var(--chart-income); stroke-width: 3; }
+.forecast-table { overflow-x: auto; }
+.forecast-table table { border-collapse: collapse; width: 100%; text-align: left; }
+.forecast-table th, .forecast-table td { padding: .5rem; border-bottom: 1px solid var(--divider); }
+.forecast-table caption { text-align: left; margin-bottom: .3rem; }

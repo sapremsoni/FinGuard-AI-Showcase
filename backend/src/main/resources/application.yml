@@ -1,0 +1,57 @@
+server:
+  shutdown: graceful
+spring:
+  servlet:
+    multipart:
+      resolve-lazily: true
+      max-file-size: 2MB
+      max-request-size: 2304KB
+      file-size-threshold: 2MB
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+    parser:
+      strict-duplicate-detection: true
+  mail:
+    host: ${SMTP_HOST:mailpit}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:false}
+      mail.smtp.ssl.checkserveridentity: ${SMTP_CHECK_SERVER_IDENTITY:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      connection-timeout: 1000
+      validation-timeout: 750
+  flyway:
+    url: ${MIGRATION_DATABASE_URL:${DATABASE_URL}}
+    user: ${MIGRATION_DATABASE_USER:${DATABASE_USER}}
+    password: ${MIGRATION_DATABASE_PASSWORD:${DATABASE_PASSWORD}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+finguard:
+  ml:
+    url: ${ML_INTERNAL_URL}
+    token: ${ML_INTERNAL_TOKEN}
+  auth:
+    private-key: ${AUTH_SIGNING_KEY}
+    public-origin: ${APP_PUBLIC_ORIGIN:http://127.0.0.1:3000}
+    access-ttl: ${AUTH_ACCESS_TTL:PT5M}
+    mail-from: ${AUTH_MAIL_FROM:no-reply@finguard.test}
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi
+  paths-to-match: /api/v1/**

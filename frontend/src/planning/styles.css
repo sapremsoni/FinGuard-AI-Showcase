@@ -1,0 +1,14 @@
+.planning-page { display:grid; gap:1rem; }
+.planning-card { display:grid; gap:.64rem; align-content:start; }
+.planning-card header { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.planning-card p { margin:0; font-size:.87rem; }
+.planning-card strong { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.planning-card progress { width:100%; accent-color:var(--chart-income); }
+.planning-card .badge { text-transform:capitalize; }
+.planning-card summary { cursor:pointer; font-weight:650; }
+.planning-filter { display:flex; align-items:center; gap:.7rem; width:fit-content; }
+.planning-filter input { width: auto; }
+.planning-allocations { border-top:1px solid var(--divider); padding-top:.8rem; }
+.planning-list { padding:0; }
+.planning-list li { display:flex; align-items:center; justify-content:space-between; gap:.8rem; border-bottom:1px solid var(--divider); padding:.5rem 0; }
+.planning-list small { display:block; color:var(--muted); }

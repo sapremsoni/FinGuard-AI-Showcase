@@ -1,0 +1,26 @@
+.document-panel { margin-block: 1rem; }
+.document-panel h2 { display: flex; align-items: center; gap: .5rem; }
+.document-panel h2 svg { color: var(--accent); }
+.document-panel > .ledger-form { margin-top: 1rem; }
+.document-list { padding-block: .25rem; margin-top: .7rem; }
+.document-list li { display: flex; align-items: center; gap: .8rem; }
+.document-list li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.document-list small, .document-fields small { display: block; margin-top: .2rem; }
+.document-list .badge { text-align: center; }
+.document-summary { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; color: var(--muted); font-size: .9rem; }
+.document-summary strong { color: inherit; margin-right: .25rem; font-size: 1.1rem; }
+.document-back { display: inline-block; margin-bottom: 1rem; }
+.document-toolbar { margin-block: .9rem; }
+.document-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.document-fields div { min-width: 0; padding: .65rem .75rem; background: var(--soft); border-radius: .5rem; }
+.document-fields dt { color: var(--muted); font-size: .8rem; text-transform: capitalize; }
+.document-fields dd { margin: .25rem 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.document-fields dd small { font-weight: 400; }
+.document-evidence { font-size: .85rem; }
+.document-text { max-height: 33rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+.document-panel summary { cursor: pointer; font-weight: 650; }
+@media (max-width: 32rem) {
+  .document-list { padding-inline: .8rem; }
+  .document-list li { flex-wrap: wrap; }
+  .document-list li > .badge { margin-left: 3.4rem; }
+}

@@ -1,0 +1,131 @@
+# Standalone single-host release stack. Use an explicit --env-file and project name.
+x-runtime: &runtime
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  postgres:
+    <<: *runtime
+    image: postgres:17.7-alpine3.22@sha256:6b591f995765a189e69276dd55e0b362342d65d10d0359bb1fab67bc3391f20f
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
+    environment:
+      POSTGRES_DB: finguard
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [postgres_password, migration_password, runtime_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/provision-db.sh:/deployment/provision-db.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "finguard", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    stop_grace_period: 45s
+    networks: [storage]
+
+  ml:
+    <<: *runtime
+    image: ${ML_IMAGE:?Set the release ML image}
+    environment:
+      ML_INTERNAL_TOKEN_FILE: /run/secrets/ml_token
+      ASSISTANT_OLLAMA_ENABLED: "false"
+    secrets: [ml_token]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from pathlib import Path; from urllib.request import Request, urlopen; token = Path('/run/secrets/ml_token').read_text().strip(); urlopen(Request('http://127.0.0.1:8000/internal/v1/health', headers={'Authorization': 'Bearer ' + token}), timeout=2).close()"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [inference]
+
+  backend:
+    <<: *runtime
+    image: ${BACKEND_IMAGE:?Set the release backend image}
+    environment:
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,filesystem:/deployment/flyway
+      DATABASE_URL: jdbc:postgresql://postgres:5432/finguard?connectTimeout=2&socketTimeout=3
+      DATABASE_USER: finguard_runtime
+      MIGRATION_DATABASE_USER: finguard_migrator
+      ML_INTERNAL_URL: http://ml:8000
+      APP_PUBLIC_ORIGIN: https://${DEPLOY_AUTHORITY:?Set the canonical DNS name and optional HTTPS port}
+      AUTH_MAIL_FROM: ${SMTP_FROM:?Set the transactional mail sender}
+      SMTP_HOST: ${SMTP_HOST:?Set the STARTTLS relay host}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?Set the SMTP identity}
+      SMTP_AUTH: "true"
+      SMTP_STARTTLS: "true"
+      SMTP_CHECK_SERVER_IDENTITY: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: none
+    secrets:
+      - {source: runtime_password, target: DATABASE_PASSWORD}
+      - {source: migration_password, target: MIGRATION_DATABASE_PASSWORD}
+      - {source: signing_key, target: AUTH_SIGNING_KEY}
+      - {source: ml_token, target: ML_INTERNAL_TOKEN}
+      - {source: smtp_password, target: SMTP_PASSWORD}
+    volumes:
+      - ./deploy/flyway:/deployment/flyway:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    stop_grace_period: 45s
+    networks: [web, storage, inference, mail]
+
+  frontend:
+    <<: *runtime
+    image: ${FRONTEND_IMAGE:?Set the release frontend image}
+    environment:
+      DEPLOY_AUTHORITY: ${DEPLOY_AUTHORITY}
+      NGINX_ENVSUBST_FILTER: ^DEPLOY_AUTHORITY$
+    secrets: [tls_chain, tls_key]
+    volumes:
+      - ./deploy/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "${DEPLOY_BIND_ADDRESS:-127.0.0.1}:${DEPLOY_HTTP_PORT:-80}:8081"
+      - "${DEPLOY_BIND_ADDRESS:-127.0.0.1}:${DEPLOY_HTTPS_PORT:-443}:8443"
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    stop_grace_period: 35s
+    networks: [web]
+
+networks:
+  web: {internal: false}
+  storage: {internal: true}
+  inference: {internal: true}
+  mail: {internal: false}
+
+volumes:
+  postgres-data:
+
+secrets:
+  postgres_password: {file: "${DEPLOY_SECRETS_DIR:?Set an absolute secret directory}/postgres_password"}
+  migration_password: {file: "${DEPLOY_SECRETS_DIR}/migration_password"}
+  runtime_password: {file: "${DEPLOY_SECRETS_DIR}/runtime_password"}
+  signing_key: {file: "${DEPLOY_SECRETS_DIR}/signing_key"}
+  ml_token: {file: "${DEPLOY_SECRETS_DIR}/ml_token"}
+  smtp_password: {file: "${DEPLOY_SECRETS_DIR}/smtp_password"}
+  tls_chain: {file: "${DEPLOY_SECRETS_DIR}/tls_chain.pem"}
+  tls_key: {file: "${DEPLOY_SECRETS_DIR}/tls_key.pem"}
