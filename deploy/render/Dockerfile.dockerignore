@@ -1,0 +1,14 @@
+**/.git
+.github
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/target
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.pem
+**/*.key
+**/*.dump
+**/*.joblib
