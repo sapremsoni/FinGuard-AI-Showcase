@@ -47,7 +47,7 @@ test('public FinGuard demo signs up, signs in and shows the exact synthetic ledg
       expect(response.status()).toBe(200)
       accessToken = (await response.json()).accessToken
       expect(Boolean(accessToken)).toBe(true)
-      await expect(page.getByRole('heading', { name: 'Financial overview' })).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible({ timeout: 15_000 })
     })
 
     await test.step('Create a zero-opening-balance INR account', async () => {
