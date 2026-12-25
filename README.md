@@ -2,6 +2,12 @@
 
 FinGuard AI is a personal finance dashboard with transaction tracking, financial planning, and advisory fraud monitoring.
 
+## Live Demo
+
+[Open FinGuard AI](https://finguard-demo.onrender.com)
+
+Open the demo in your browser and create a test account. Use only synthetic transactions. The free hosting plan may take a moment to start after inactivity.
+
 ## Features
 
 - Financial accounts, transaction history, statement imports, budgets, and savings goals
@@ -27,6 +33,6 @@ Open the app, register a test account, and add synthetic income and expenses. Us
 
 ## Deployment and verification
 
-The verified deployment ran on private, loopback-only HTTPS staging with synthetic data. Verification covered sign-in, owner isolation, exact ledger amounts, restart persistence, and authenticated backup recovery. Fraud scores and forecasts are advisory. Model accuracy on real financial data remains unverified. [Deployment runbook](docs/DEPLOYMENT.md) · [Verification report](docs/TEST_REPORT.md)
+Phase 17 deployment verification ran on private, loopback-only HTTPS staging with synthetic data. Verification covered sign-in, owner isolation, exact ledger amounts, restart persistence, and authenticated backup recovery. Fraud scores and forecasts are advisory. Model accuracy on real financial data remains unverified. [Deployment runbook](docs/DEPLOYMENT.md) · [Verification report](docs/TEST_REPORT.md)
 
 Source snapshot from Phase 17 commit `7ec5e93733a94e5d33aaa246b6ca3be21d93a6c5`.
